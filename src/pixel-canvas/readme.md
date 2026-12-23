@@ -314,6 +314,18 @@ const video = await canvas.record({ duration: 5 });
 | `palettechange` | With `swatches`: the published colors changed. |
 | `error` | The source can't be read (for example, a cross-origin image without CORS) or an effect threw: an `ErrorEvent`, and the original content is shown instead. Also fired, once per name, for an unknown effect in `effects`, which is skipped. |
 
+### CSS parts
+
+| Part | Description |
+|---|---|
+| `canvas` | The `<canvas>` showing the result. |
+| `html-canvas` | With `html`, where supported: the `<canvas layoutsubtree>` its content is laid out in and the result is drawn on. |
+| `html-content` | With `html`, where supported: the block inside that canvas holding the content. |
+
+### Invoker commands
+
+`--play`, `--pause`, `--toggle`.
+
 <!-- api:end -->
 
 ## Styling

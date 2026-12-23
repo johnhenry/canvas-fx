@@ -133,6 +133,27 @@ for (const file of files.filter((f) => f.endsWith("readme.md") && /\/src\//.test
   if (notes >= 0 && notes < headings.indexOf("API")) report(file, "## Notes", "must come after ## API");
 }
 
+// 5. Subpaths that hold shared state (the effect registry, the GPU context)
+// need their own "exports" key: esm.sh doesn't resolve them through a
+// suffixed pattern like "./*.mjs", and serves a second copy instead.
+for (const key of ["./effects.mjs", "./gpu.mjs"]) {
+  if (typeof pkg.exports[key] !== "string") report(join(ROOT, "package.json"), key, "needs its own exports key");
+}
+
+// 6. docs/reference.md names every CSS part and invoker command the source has.
+const reference = await readFile(join(ROOT, "docs/reference.md"), "utf8");
+for (const file of files.filter((f) => /\/src\/[^/]+\/index\.mjs$/.test(f))) {
+  const text = await readFile(file, "utf8");
+  const tag = /@tag (\S+)/.exec(text)?.[1];
+  if (!tag) continue;
+  const section = reference.split(`## \`<${tag}>\``)[1]?.split("\n## ")[0] ?? "";
+  const parts = [...text.matchAll(/setAttribute\("part", "([^"]+)"\)/g)].map((m) => m[1]);
+  const commands = [...text.matchAll(/event\.command === "(--[a-z-]+)"/g)].map((m) => m[1]);
+  for (const name of [...parts, ...commands]) {
+    if (!section.includes(`\`${name}\``)) report(file, name, `missing from the <${tag}> section of docs/reference.md`);
+  }
+}
+
 if (problems.length) {
   console.error(problems.map((p) => `✖ ${p}`).join("\n"));
   console.error(`${problems.length} broken reference(s)`);

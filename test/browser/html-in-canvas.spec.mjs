@@ -76,6 +76,30 @@ test("effects and swatches apply as with any source; removing html goes back to 
   })).toEqual([false, null]);
 });
 
+for (const gpu of [false, true]) {
+  test(`toBlob() and toDataURL() give the drawn HTML${gpu ? ", with gpu" : ""}`, async ({ page }) => {
+    await mount(page, FORM.replace("html effects", `html ${gpu ? "gpu" : ""} effects`), MODULES);
+    test.skip(!(await supported(page)), "needs HTML-in-canvas (the chromium-html-in-canvas project)");
+    await page.waitForFunction(() => document.getElementById("p").renderer !== "");
+    const saved = () =>
+      page.evaluate(async () => {
+        const host = document.getElementById("p");
+        const read = async (blob) => {
+          if (!blob) return null;
+          const image = await createImageBitmap(blob);
+          const context = new OffscreenCanvas(image.width, image.height).getContext("2d");
+          context.drawImage(image, 0, 0);
+          return [image.width === host.canvas.width, image.height === host.canvas.height, ...context.getImageData(5, 5, 1, 1).data];
+        };
+        const blob = await read(await host.toBlob());
+        const url = host.toDataURL();
+        return { blob, url: await read(url === "data:," ? null : await (await fetch(url)).blob()) };
+      });
+    const blue = [true, true, 0, 0, 255, 255];
+    await expect.poll(saved).toEqual({ blob: blue, url: blue });
+  });
+}
+
 test("without HTML-in-canvas, the content shows as it is, and works", async ({ page }) => {
   await mount(page, FORM, MODULES);
   test.skip(await supported(page), "this browser has HTML-in-canvas");
