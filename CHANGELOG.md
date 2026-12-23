@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **`record({ until: "ended" })` records a `<video>` source from start to
+  end** (canvas-fx#10). `record()` also takes `signal` (an `AbortSignal`)
+  and `onProgress`, and redraws a playing video or an `fps` effect on a
+  timer when frame callbacks don't fire, as in a hidden page.
+
 ## 0.1.0 — 2026-10-20
 
 - **The GPU path survives a lost WebGL context.** Browsers cap the contexts

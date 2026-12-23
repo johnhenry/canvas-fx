@@ -43,9 +43,13 @@ export default class PixelCanvas extends HTMLElement {
   /** A video stream of the result, like `HTMLCanvasElement.captureStream()`. */
   captureStream(fps?: number): MediaStream;
   /** Record the result as a video (WebM where supported, else MP4), for
-   * `duration` seconds. Effects that change over time need `fps` (or a
-   * playing video) to animate while it records. */
-  record(options?: { duration?: number, fps?: number, type?: string }): Promise<Blob>;
+   * `duration` seconds, or, with `until: "ended"`, for one play of a
+   * `<video>` source from its start to its end. Effects that change over
+   * time need `fps` (or a playing video) to animate while it records.
+   * `onProgress` gets `{ time, duration }` in seconds as it goes (a video
+   * may report an infinite `duration`); aborting `signal` stops it and
+   * rejects with the signal's reason. */
+  record(options?: { duration?: number, until?: "ended", fps?: number, type?: string, signal?: AbortSignal, onProgress?: (progress: { time: number, duration: number }) => void }): Promise<Blob>;
   /** The result as an animated GIF, at the working size: `frames` frames
    * (or `duration` seconds' worth) sampled `fps` times a second. Effects
    * that change over time need `fps` (or a playing video) to animate while
