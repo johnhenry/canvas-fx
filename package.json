@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.mjs",
     "./global.mjs": "./src/global.mjs",
+    "./effects.mjs": "./src/effects.mjs",
+    "./gpu.mjs": "./src/gpu.mjs",
     "./package.json": "./package.json",
     "./custom-elements.json": "./custom-elements.json",
     "./vscode.html-custom-data.json": "./vscode.html-custom-data.json",

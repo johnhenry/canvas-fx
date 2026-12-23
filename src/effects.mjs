@@ -146,7 +146,8 @@ export function resolveParams(effect, args) {
     const named = /^([a-z][a-z0-9-]*)\s+(.+)$/i.exec(arg);
     if (named && effect.params.includes(named[1].toLowerCase())) {
       params[named[1].toLowerCase()] = named[2].trim();
-      unnamed.splice(unnamed.indexOf(named[1].toLowerCase()), 1);
+      const at = unnamed.indexOf(named[1].toLowerCase());
+      if (at >= 0) unnamed.splice(at, 1);
     } else if (unnamed.length) {
       params[unnamed.shift()] = arg;
     } else {

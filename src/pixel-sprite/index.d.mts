@@ -2,7 +2,9 @@
 // Do not edit: change the JSDoc in index.mjs and run `npm run manifest`.
 
 /** Pixel art written as text: one character per pixel, one line per row,
- * and a blank line between animation frames. */
+ * and a blank line between animation frames.
+ * 
+ * Invoker commands: `--play`, `--pause`, `--toggle`. */
 export default class PixelSprite extends HTMLElement {
   /** The canvas it's drawn on (in the shadow root), at one pixel per
    * character. */

@@ -221,6 +221,15 @@ test.describe("the effects attribute", () => {
     expect(all.repeated[0][0], "white, then the lightest Game Boy green").toBe("155,188,15");
   });
 
+  test("naming an already-filled parameter again leaves the other parameters unfilled", async ({ page }) => {
+    await mount(page, "", MODULES);
+    const params = await page.evaluate(async () => {
+      const { resolveParams } = await import("/src/effects.mjs");
+      return resolveParams({ params: ["scanlines", "mask", "glow"] }, ["0.5", "scanlines 0.2", "0.3", "0.4"]);
+    });
+    expect(params).toEqual({ args: [], scanlines: "0.2", mask: "0.3", glow: "0.4" });
+  });
+
   test("an unknown effect is skipped, reported once with error, and the rest still run", async ({ page }) => {
     await setup(page, `<pixel-canvas id="p" effects="nope(1) palette(#f00)"><canvas data-source></canvas></pixel-canvas>`, [["#fff"]]);
     const result = await page.evaluate(async () => {

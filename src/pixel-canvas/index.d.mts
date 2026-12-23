@@ -2,7 +2,9 @@
 // Do not edit: change the JSDoc in index.mjs and run `npm run manifest`.
 
 /** Draws its source image, video, or canvas through the pixel effects
- * wrapped around it. */
+ * wrapped around it.
+ * 
+ * Invoker commands: `--play`, `--pause`, `--toggle`. */
 export default class PixelCanvas extends HTMLElement {
   /** Seconds on the clock that effects animate by. It runs while the
    * element is connected and not paused (and, for visitors who prefer

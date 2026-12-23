@@ -148,6 +148,8 @@ function apiTables(d, heading) {
   const describe = (m) =>
     cell(m.description) ||
     (d.attributes?.some((a) => a.name === kebab(m.name)) ? `Mirrors the \`${kebab(m.name)}\` attribute.` : "");
+  // Written in the element's description as "Invoker commands: `--x`, …."
+  const commands = d.description?.match(/^Invoker commands: (.+)$/m)?.[1];
   return [
     d.attributes?.length
       ? heading("Attributes") +
@@ -178,6 +180,8 @@ function apiTables(d, heading) {
     d.cssProperties?.length
       ? heading("CSS custom properties") + table(["Property", "Description"], d.cssProperties.map((c) => [code(c.name), cell(c.description)]))
       : "",
+    d.cssParts?.length ? heading("CSS parts") + table(["Part", "Description"], d.cssParts.map((c) => [code(c.name), cell(c.description)])) : "",
+    commands ? heading("Invoker commands") + commands : "",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -218,7 +222,7 @@ const sections = [...elements]
 await writeFile(
   join(ROOT, "docs/reference.md"),
   `<!-- Generated from custom-elements.json by scripts/manifest-outputs.mjs. Do not edit: change the JSDoc and run \`npm run manifest\`. -->\n\n` +
-    `# Element reference\n\nEvery stable element's attributes, properties, methods, events, and CSS custom properties, generated from the code. Each element's guide (linked) explains how to use it.\n\n` +
+    `# Element reference\n\nEvery stable element's attributes, properties, methods, events, CSS custom properties, CSS parts, and invoker commands, generated from the code. Each element's guide (linked) explains how to use it.\n\n` +
     sections.join("\n\n") +
     "\n",
 );
