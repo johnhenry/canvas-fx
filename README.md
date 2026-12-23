@@ -36,6 +36,7 @@ HTML. Custom elements, shipped as source: no build step, no dependencies.
 - [Ideas](#ideas)
 - [Notes](#notes)
 - [Adding a new effect](#adding-a-new-effect)
+- [Development](#development)
 - [Family](#family)
 - [License](#license)
 
@@ -249,6 +250,34 @@ tag. Prefer this whenever the new behavior is a variant of an existing look.
 Then: a test in `test/browser/pixel-canvas.spec.mjs` that checks actual pixels
 (not just that the function ran), a row in the [Effects](#effects) table, a
 `readme.md` for the element, `npm run manifest`, and a CHANGELOG entry.
+
+## Development
+
+```bash
+npm ci
+npm test                                             # needs only Node
+npx playwright install chromium firefox webkit       # once
+npm run test:browser
+```
+
+Requirements:
+
+- **Node.js 26 or later, and npm** (`engines.node`; CI runs Node 26).
+  `npm test` needs nothing else.
+- **Playwright's Chromium, Firefox and WebKit**, for `npm run test:browser`.
+  `npm ci` installs `@playwright/test` but no browsers, so every browser test
+  fails to launch until the install command above has run. CI adds
+  `--with-deps`, which also installs the browsers' system libraries with the
+  system package manager. To run fewer engines, name them:
+  `npx playwright test --project chromium --project webkit`.
+- **Port 4729 free.** Playwright starts `scripts/serve.mjs` on it and
+  refuses a server that is already there.
+- **WebGL2 and `MediaRecorder` are optional.** The GPU, recording and
+  HTML-in-canvas tests skip, with the reason, in an engine that lacks the
+  feature.
+
+On NixOS the nixpkgs attribute is `playwright-driver.browsers` (through
+`PLAYWRIGHT_BROWSERS_PATH`, in place of `npx playwright install`).
 
 ## Family
 
