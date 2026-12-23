@@ -668,18 +668,18 @@
               "name": "record",
               "parameters": [
                 {
-                  "name": "{ duration = 3, fps = 30, type }",
+                  "name": "{ duration = 3, until, fps = 30, type, signal, onProgress }",
                   "default": "{}"
                 },
                 {
                   "name": "options",
                   "optional": true,
                   "type": {
-                    "text": "{ duration?: number, fps?: number, type?: string }"
+                    "text": "{ duration?: number, until?: \"ended\", fps?: number, type?: string, signal?: AbortSignal, onProgress?: (progress: { time: number, duration: number }) => void }"
                   }
                 }
               ],
-              "description": "Record the result as a video (WebM where supported, else MP4), for\n`duration` seconds. Effects that change over time need `fps` (or a\nplaying video) to animate while it records.",
+              "description": "Record the result as a video (WebM where supported, else MP4), for\n`duration` seconds, or, with `until: \"ended\"`, for one play of a\n`<video>` source from its start to its end. Effects that change over\ntime need `fps` (or a playing video) to animate while it records.\n`onProgress` gets `{ time, duration }` in seconds as it goes (a video\nmay report an infinite `duration`); aborting `signal` stops it and\nrejects with the signal's reason.",
               "return": {
                 "type": {
                   "text": "Promise<Blob>"

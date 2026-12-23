@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`record({ until: "ended" })` records a `<video>` source from start to
+  end** (canvas-fx#10). `record()` also takes `signal` (an `AbortSignal`)
+  and `onProgress`, and redraws a playing video or an `fps` effect on a
+  timer when frame callbacks don't fire, as in a hidden page.
 - **`toBlob()` and `toDataURL()` work with `html`.** Where the browser has
   HTML-in-canvas they read the canvas showing the result, as `canvas` and
   `captureStream()` do; before, they returned `null` and `"data:,"`.

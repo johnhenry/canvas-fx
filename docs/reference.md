@@ -64,7 +64,7 @@ Pixel effects on any image, video, canvas, or pixel sprite. [Guide](../src/pixel
 | `play()` | Start or resume the clock (and the `fps` redraws). |
 | `pause()` | Pause the clock where it is. |
 | `captureStream(fps)` | A video stream of the result, like `HTMLCanvasElement.captureStream()`. |
-| `record(options)` | Record the result as a video (WebM where supported, else MP4), for `duration` seconds. Effects that change over time need `fps` (or a playing video) to animate while it records. |
+| `record(options)` | Record the result as a video (WebM where supported, else MP4), for `duration` seconds, or, with `until: "ended"`, for one play of a `<video>` source from its start to its end. Effects that change over time need `fps` (or a playing video) to animate while it records. `onProgress` gets `{ time, duration }` in seconds as it goes (a video may report an infinite `duration`); aborting `signal` stops it and rejects with the signal's reason. |
 | `toGIF(options)` | The result as an animated GIF, at the working size: `frames` frames (or `duration` seconds' worth) sampled `fps` times a second. Effects that change over time need `fps` (or a playing video) to animate while it captures. `loop`: 0 repeats forever, -1 plays once. |
 | `toText(options)` | The result as text: with a `glyphs()` effect (or `<pixel-glyphs>`) in the chain, the characters it chose, one line per row; otherwise the result converted with `options` (the same as `glyphs()`'s parameters: `cell`, `chars`, `font`, `mode`, `background`). It waits for a redraw, which runs on the CPU, where the characters are known. Resolves to "" if there's nothing to draw. |
 | `render()` | Draw now, instead of on the next frame. Returns whether it drew. |

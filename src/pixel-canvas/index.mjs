@@ -424,24 +424,107 @@ export default class PixelCanvas extends HTMLElement {
 
   /**
    * Record the result as a video (WebM where supported, else MP4), for
-   * `duration` seconds. Effects that change over time need `fps` (or a
-   * playing video) to animate while it records.
-   * @param {{ duration?: number, fps?: number, type?: string }} [options]
+   * `duration` seconds, or, with `until: "ended"`, for one play of a
+   * `<video>` source from its start to its end. Effects that change over
+   * time need `fps` (or a playing video) to animate while it records.
+   * `onProgress` gets `{ time, duration }` in seconds as it goes (a video
+   * may report an infinite `duration`); aborting `signal` stops it and
+   * rejects with the signal's reason.
+   * @param {{ duration?: number, until?: "ended", fps?: number, type?: string, signal?: AbortSignal, onProgress?: (progress: { time: number, duration: number }) => void }} [options]
    * @returns {Promise<Blob>}
    */
-  record({ duration = 3, fps = 30, type } = {}) {
+  record({ duration = 3, until, fps = 30, type, signal, onProgress } = {}) {
+    if (until !== undefined && until !== "ended") return Promise.reject(new TypeError(`record(): until can only be "ended", not ${JSON.stringify(until)}`));
+    const video = until ? this.source : null;
+    if (until && !(video instanceof HTMLVideoElement)) return Promise.reject(new TypeError('record({ until: "ended" }) needs a <video> source'));
+    if (video?.srcObject) return Promise.reject(new TypeError('record({ until: "ended" }): a live stream has no start or end; use duration'));
+    if (signal?.aborted) return Promise.reject(signal.reason);
     const mime = type ?? ["video/webm;codecs=vp9", "video/webm", "video/mp4"].find((t) => globalThis.MediaRecorder?.isTypeSupported(t));
     if (!mime) return Promise.reject(new Error("This browser can't record video (no MediaRecorder type it supports)"));
     const recorder = new MediaRecorder(this.captureStream(fps), { mimeType: mime });
     const chunks = [];
     recorder.addEventListener("dataavailable", (event) => event.data.size && chunks.push(event.data));
     return new Promise((resolve, reject) => {
-      recorder.addEventListener("stop", () => resolve(new Blob(chunks, { type: mime.split(";")[0] })));
-      recorder.addEventListener("error", (event) => reject(event.error ?? new Error("Recording failed")));
-      recorder.start();
-      // Draw at least once so a still image records a frame.
-      this.render();
-      setTimeout(() => recorder.state !== "inactive" && recorder.stop(), duration * 1000);
+      const period = 1000 / (fps > 0 ? fps : 30);
+      const done = new AbortController(); // takes every listener off again
+      const loop = video?.loop;
+      let drawn = 0;
+      let started = 0;
+      let timer = 0;
+      let stopTimer = 0;
+      const report = () => {
+        if (!started) return;
+        const time = video ? video.currentTime : Math.min(duration, (performance.now() - started) / 1000);
+        onProgress?.({ time, duration: video ? video.duration : duration });
+      };
+      const finish = () => {
+        if (done.signal.aborted) return;
+        done.abort();
+        clearInterval(timer);
+        clearTimeout(stopTimer);
+        if (video) video.loop = loop;
+      };
+      const stop = () => recorder.state !== "inactive" && recorder.stop();
+      const fail = (error) => {
+        if (done.signal.aborted) return;
+        finish();
+        video?.pause();
+        reject(error);
+        stop();
+      };
+      recorder.addEventListener("stop", () => {
+        finish();
+        resolve(new Blob(chunks, { type: mime.split(";")[0] }));
+      });
+      recorder.addEventListener("error", (event) => fail(event.error ?? new Error("Recording failed")));
+      signal?.addEventListener("abort", () => fail(signal.reason), { signal: done.signal });
+
+      const begin = () => {
+        recorder.start();
+        started = performance.now();
+        // Draw at least once so a still image records a frame.
+        this.render();
+        drawn = performance.now();
+        // Video frame and animation callbacks don't fire in a hidden page, so
+        // what moves is also redrawn on a timer when nothing else has.
+        this.addEventListener("framechange", () => (drawn = performance.now()), { signal: done.signal });
+        timer = setInterval(() => {
+          const source = this.source;
+          const playing = source instanceof HTMLVideoElement && !source.paused && !source.ended;
+          const clocked = Number(this.getAttribute("fps")) > 0 && !this.paused;
+          if ((playing || clocked) && performance.now() - drawn >= period) this.render();
+          report();
+        }, period);
+      };
+
+      if (!video) {
+        begin();
+        stopTimer = setTimeout(stop, duration * 1000);
+        return;
+      }
+
+      video.pause();
+      video.loop = false; // a looping video never ends
+      const play = () => {
+        begin();
+        video.addEventListener(
+          "ended",
+          () => {
+            this.render();
+            report();
+            stopTimer = setTimeout(stop, period); // let the last frame be captured
+          },
+          { once: true, signal: done.signal },
+        );
+        video.play().catch(fail);
+      };
+      for (const name of ["error", "emptied"]) {
+        video.addEventListener(name, () => fail(video.error ?? new Error("The video's source went away while recording")), { signal: done.signal });
+      }
+      if (video.currentTime > 0 || video.ended) {
+        video.addEventListener("seeked", play, { once: true, signal: done.signal });
+        video.currentTime = 0;
+      } else play();
     });
   }
 
