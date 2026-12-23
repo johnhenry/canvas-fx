@@ -9,7 +9,9 @@
   `crt(0.5, scanlines 0.2, 0.3, 0.4)`, the last value now reaches `glow`.
 - **`effects.mjs` and `gpu.mjs` have their own `exports` keys,** so that on
   esm.sh they are the same modules `global.mjs` uses: effects defined there
-  are known to `<pixel-canvas>`.
+  are known to `<pixel-canvas>`. If you worked around this by importing
+  `…/src/effects.mjs` from esm.sh, drop the `src/`: that path is now the
+  separate copy. (jsDelivr file paths are unaffected.)
 - **The element reference lists CSS parts and invoker commands,** and
   `custom-elements.json` has the `html-content` part.
 
