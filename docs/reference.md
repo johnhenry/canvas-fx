@@ -2,7 +2,7 @@
 
 # Element reference
 
-Every stable element's attributes, properties, methods, events, and CSS custom properties, generated from the code. Each element's guide (linked) explains how to use it.
+Every stable element's attributes, properties, methods, events, CSS custom properties, CSS parts, and invoker commands, generated from the code. Each element's guide (linked) explains how to use it.
 
 ## `<pixel-adjust>`
 
@@ -81,6 +81,18 @@ Pixel effects on any image, video, canvas, or pixel sprite. [Guide](../src/pixel
 | `framechange` | After each redraw, so a `<pixel-canvas>` can be another one's source. |
 | `palettechange` | With `swatches`: the published colors changed. |
 | `error` | The source can't be read (for example, a cross-origin image without CORS) or an effect threw: an `ErrorEvent`, and the original content is shown instead. Also fired, once per name, for an unknown effect in `effects`, which is skipped. |
+
+**CSS parts**
+
+| Part | Description |
+|---|---|
+| `canvas` | The `<canvas>` showing the result. |
+| `html-canvas` | With `html`, where supported: the `<canvas layoutsubtree>` its content is laid out in and the result is drawn on. |
+| `html-content` | With `html`, where supported: the block inside that canvas holding the content. |
+
+**Invoker commands**
+
+`--play`, `--pause`, `--toggle`.
 
 ## `<pixel-chroma-key>`
 
@@ -298,6 +310,16 @@ Pixel art written as text, with animation frames. [Guide](../src/pixel-sprite/re
 | Property | Description |
 |---|---|
 | `--pixel-sprite-scale` | How many screen pixels each sprite pixel takes. Default 8. |
+
+**CSS parts**
+
+| Part | Description |
+|---|---|
+| `canvas` | The `<canvas>` it's drawn on. |
+
+**Invoker commands**
+
+`--play`, `--pause`, `--toggle`.
 
 ## `<pixel-wave>`
 

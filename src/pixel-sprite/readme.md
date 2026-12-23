@@ -112,6 +112,16 @@ sharp, and the canvas redraws on every frame:
 |---|---|
 | `--pixel-sprite-scale` | How many screen pixels each sprite pixel takes. Default 8. |
 
+### CSS parts
+
+| Part | Description |
+|---|---|
+| `canvas` | The `<canvas>` it's drawn on. |
+
+### Invoker commands
+
+`--play`, `--pause`, `--toggle`.
+
 <!-- api:end -->
 
 ## Styling

@@ -57,7 +57,7 @@ class unregistered, plus the effect toolkit (`definePixelEffect`,
 `definePixelShader`, …). Each element's guide is in its directory
 (`src/<element>/readme.md`); the generated
 [element reference](docs/reference.md) lists every attribute, property,
-event, and CSS part.
+event, CSS part, and invoker command.
 
 **Provenance.** canvas-fx was developed inside
 [`@johnhenry/domkit`](https://github.com/johnhenry/domkit) (as

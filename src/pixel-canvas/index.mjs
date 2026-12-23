@@ -65,6 +65,8 @@ const setAttr = (element, name, value) => {
  * Draws its source image, video, or canvas through the pixel effects
  * wrapped around it.
  *
+ * Invoker commands: `--play`, `--pause`, `--toggle`.
+ *
  * @tag pixel-canvas
  * @summary Pixel effects on any image, video, canvas, or pixel sprite.
  *
@@ -88,8 +90,7 @@ const setAttr = (element, name, value) => {
  *
  * @csspart canvas - The `<canvas>` showing the result.
  * @csspart html-canvas - With `html`, where supported: the `<canvas layoutsubtree>` its content is laid out in and the result is drawn on.
- *
- * Invoker commands: `--play`, `--pause`, `--toggle`.
+ * @csspart html-content - With `html`, where supported: the block inside that canvas holding the content.
  */
 export default class PixelCanvas extends HTMLElement {
   static observedAttributes = ["width", "height", "effects", "swatches", "swatches-target", "fps", "paused", "html", "gpu", "transition"];
@@ -625,7 +626,7 @@ export default class PixelCanvas extends HTMLElement {
    * @returns {Promise<Blob | null>}
    */
   toBlob(type, quality) {
-    return new Promise((resolve) => this.#canvas.toBlob(resolve, type, quality));
+    return new Promise((resolve) => this.canvas.toBlob(resolve, type, quality));
   }
 
   /**
@@ -635,7 +636,7 @@ export default class PixelCanvas extends HTMLElement {
    * @returns {string}
    */
   toDataURL(type, quality) {
-    return this.#canvas.toDataURL(type, quality);
+    return this.canvas.toDataURL(type, quality);
   }
 
   #schedule() {

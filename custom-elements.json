@@ -321,7 +321,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Draws its source image, video, or canvas through the pixel effects\nwrapped around it.",
+          "description": "Draws its source image, video, or canvas through the pixel effects\nwrapped around it.\n\nInvoker commands: `--play`, `--pause`, `--toggle`.",
           "name": "PixelCanvas",
           "cssParts": [
             {
@@ -329,8 +329,12 @@
               "name": "canvas"
             },
             {
-              "description": "With `html`, where supported: the `<canvas layoutsubtree>` its content is laid out in and the result is drawn on. Invoker commands: `--play`, `--pause`, `--toggle`.",
+              "description": "With `html`, where supported: the `<canvas layoutsubtree>` its content is laid out in and the result is drawn on.",
               "name": "html-canvas"
+            },
+            {
+              "description": "With `html`, where supported: the block inside that canvas holding the content.",
+              "name": "html-content"
             }
           ],
           "members": [
@@ -2349,7 +2353,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Pixel art written as text: one character per pixel, one line per row,\nand a blank line between animation frames.",
+          "description": "Pixel art written as text: one character per pixel, one line per row,\nand a blank line between animation frames.\n\nInvoker commands: `--play`, `--pause`, `--toggle`.",
           "name": "PixelSprite",
           "cssProperties": [
             {
@@ -2359,7 +2363,7 @@
           ],
           "cssParts": [
             {
-              "description": "The `<canvas>` it's drawn on. Invoker commands: `--play`, `--pause`, `--toggle`.",
+              "description": "The `<canvas>` it's drawn on.",
               "name": "canvas"
             }
           ],

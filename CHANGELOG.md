@@ -6,6 +6,18 @@
   end** (canvas-fx#10). `record()` also takes `signal` (an `AbortSignal`)
   and `onProgress`, and redraws a playing video or an `fps` effect on a
   timer when frame callbacks don't fire, as in a hidden page.
+- **`toBlob()` and `toDataURL()` work with `html`.** Where the browser has
+  HTML-in-canvas they read the canvas showing the result, as `canvas` and
+  `captureStream()` do; before, they returned `null` and `"data:,"`.
+- **Naming a filled parameter again no longer drops another one.** In
+  `crt(0.5, scanlines 0.2, 0.3, 0.4)`, the last value now reaches `glow`.
+- **`effects.mjs` and `gpu.mjs` have their own `exports` keys,** so that on
+  esm.sh they are the same modules `global.mjs` uses: effects defined there
+  are known to `<pixel-canvas>`. If you worked around this by importing
+  `…/src/effects.mjs` from esm.sh, drop the `src/`: that path is now the
+  separate copy. (jsDelivr file paths are unaffected.)
+- **The element reference lists CSS parts and invoker commands,** and
+  `custom-elements.json` has the `html-content` part.
 
 ## 0.1.0 — 2026-10-20
 

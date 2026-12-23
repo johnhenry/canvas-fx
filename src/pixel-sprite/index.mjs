@@ -52,6 +52,8 @@ function parseFrames(text) {
  * Pixel art written as text: one character per pixel, one line per row,
  * and a blank line between animation frames.
  *
+ * Invoker commands: `--play`, `--pause`, `--toggle`.
+ *
  * @tag pixel-sprite
  * @summary Pixel art written as text, with animation frames.
  *
@@ -66,8 +68,6 @@ function parseFrames(text) {
  *
  * @cssprop --pixel-sprite-scale - How many screen pixels each sprite pixel takes. Default 8.
  * @csspart canvas - The `<canvas>` it's drawn on.
- *
- * Invoker commands: `--play`, `--pause`, `--toggle`.
  */
 export default class PixelSprite extends HTMLElement {
   static observedAttributes = ["colors", "fps", "paused", "alt"];
