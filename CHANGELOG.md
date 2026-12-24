@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **README: "Loading without network access"** (canvas-fx#11): how to vendor
+  esm.sh's single-file build and import it from a `blob:` URL, for pages
+  that can't fetch modules.
 - **`record({ until: "ended" })` records a `<video>` source from start to
   end** (canvas-fx#10). `record()` also takes `signal` (an `AbortSignal`)
   and `onProgress`, and redraws a playing video or an `fps` effect on a

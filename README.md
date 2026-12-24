@@ -28,6 +28,7 @@ HTML. Custom elements, shipped as source: no build step, no dependencies.
 ## Contents
 
 - [Install](#install)
+- [Loading without network access](#loading-without-network-access)
 - [Effects](#effects)
 - [Writing effects](#writing-effects)
 - [Your own effects](#your-own-effects)
@@ -66,6 +67,44 @@ event, CSS part, and invoker command.
 `pixelshader.component` that domkit 0.0.4 shipped, from `johnhenry/lib`) and
 split out into this package with its history. This family was never
 published to npm under any name: `0.0.0` is its first version.
+
+## Loading without network access
+
+`global.mjs` imports the other modules by relative path, so a page that
+can't fetch modules (say, a sandboxed `<iframe>` whose Content Security
+Policy allows only `blob:` scripts) needs them as one file. The package
+doesn't ship one, since it has no build step, but esm.sh builds one from
+each published version. Download it once and keep it with your own files:
+
+```sh
+curl -fo canvas-fx.bundle.mjs https://esm.sh/@johnhenry/canvas-fx@0.1.0/es2022/global.bundle.mjs
+```
+
+Then hand its text to the page, and import it from a `blob:` URL:
+
+```js
+// In the host page, which can fetch your files:
+const source = await (await fetch("/vendor/canvas-fx.bundle.mjs")).text();
+frame.contentWindow.postMessage({ canvasFx: source }, "*");
+```
+
+```js
+// In the sandboxed page (its CSP needs script-src blob:):
+addEventListener("message", async ({ source, data }) => {
+  if (source !== parent || !data?.canvasFx) return;
+  const url = URL.createObjectURL(new Blob([data.canvasFx], { type: "text/javascript" }));
+  await import(url); // registers every element
+  URL.revokeObjectURL(url);
+});
+```
+
+- **It is esm.sh's build,** not a file this package ships or tests. Pin the
+  version in the URL, and check the result when you update it.
+- **Don't mix it with other imports from the package.** The bundle holds its
+  own copy of the effect registry, so an effect defined through
+  `@johnhenry/canvas-fx/effects.mjs` is unknown to its `<pixel-canvas>`.
+- **It registers the elements and exports nothing,** so `definePixelEffect()`
+  and the rest of the toolkit aren't available from it.
 
 ## Effects
 
