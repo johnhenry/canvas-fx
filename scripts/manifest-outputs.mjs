@@ -7,6 +7,7 @@
 //     `document.querySelector("tabbed-ui")` is typed.
 //   - src/<module>/global.d.mts: lets `import ".../global.mjs"` bring in
 //     those types too.
+//   - src/global.d.mts: the same for the module that registers every element.
 // Every output is generated, committed, and checked for drift in CI; edit
 // the JSDoc in the element's index.mjs instead.
 import { readFile, writeFile } from "node:fs/promises";
@@ -127,6 +128,13 @@ for (const { path, declaration: d } of elements) {
     `${GENERATED}// Registers <${d.tagName}>; see ./index.d.mts for its type.\nimport "./index.mjs";\nexport {};\n`,
   );
 }
+
+// src/global.mjs only imports the elements' global.mjs files; so does its declaration.
+const registerAll = await readFile(join(ROOT, "src/global.mjs"), "utf8");
+await writeFile(
+  join(ROOT, "src/global.d.mts"),
+  `// Generated from global.mjs by scripts/manifest-outputs.mjs.\n// Do not edit: run \`npm run manifest\`.\n// Registers every element, and brings in their types.\n${registerAll.match(/^import .+;$/gm).join("\n")}\nexport {};\n`,
+);
 
 // --- API tables: docs/reference.md and each element README ------------------
 const cell = (text) => (text ?? "").replace(/\|/g, "\\|").replace(/\n+/g, " ").trim();

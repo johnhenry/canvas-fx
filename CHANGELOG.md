@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Types for `global.mjs`.** `import * as x from "@johnhenry/canvas-fx/global.mjs"`
+  and `await import("@johnhenry/canvas-fx/global.mjs")` were an error in strict
+  TypeScript, because the module had no declarations. It has them now, and
+  importing it alone also types `document.querySelector("pixel-canvas")`. Fixes
+  #20.
+
 ## 0.2.0 — 2026-12-26
 
 - **README: "Loading without network access"** (canvas-fx#11): how to vendor
