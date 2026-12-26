@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-26
 
 - **README: "Loading without network access"** (canvas-fx#11): how to vendor
   esm.sh's single-file build and import it from a `blob:` URL, for pages
@@ -21,6 +21,12 @@
   separate copy. (jsDelivr file paths are unaffected.)
 - **The element reference lists CSS parts and invoker commands,** and
   `custom-elements.json` has the `html-content` part.
+- **Upgrading:** nothing to change in most pages; `^0.1.0` doesn't reach
+  `0.2.0`, so change the range or the CDN URL. Two results differ: an effect
+  that names a filled parameter again draws with the value that used to be
+  lost, and with `html`, where the browser supports it, `toBlob()` returns the
+  picture instead of `null`. If you worked around that by reading
+  `element.canvas` yourself, both ways work.
 
 ## 0.1.0 — 2026-10-20
 
