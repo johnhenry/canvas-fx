@@ -77,7 +77,7 @@ doesn't ship one, since it has no build step, but esm.sh builds one from
 each published version. Download it once and keep it with your own files:
 
 ```sh
-curl -fo canvas-fx.bundle.mjs https://esm.sh/@johnhenry/canvas-fx@0.2.0/es2022/global.bundle.mjs
+curl -fo canvas-fx.bundle.mjs https://esm.sh/@johnhenry/canvas-fx@0.2.1/es2022/global.bundle.mjs
 ```
 
 Then hand its text to the page, and import it from a `blob:` URL:
